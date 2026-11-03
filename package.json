@@ -6,7 +6,7 @@
   "author": "Local Tools",
   "main": "./main.js",
   "scripts": {
-    "test": "node --test test/direct.test.js test/updater.test.js test/reuse.test.js",
+    "test": "node --test test/direct.test.js test/updater.test.js test/reuse.test.js test/resource-layout.test.js",
     "check": "node cli.js --help",
     "package": "node cli.js package",
     "release": "node scripts/release.js",

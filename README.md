@@ -72,7 +72,7 @@ CSD 名称可连续指定多个；省略则处理 CCS 登记的全部 CSD。嵌�
 
 - Type="Default" 的引用从内置库读取，支持 Default/Sprite.png、反斜杠路径及 Sprite.png 短路径。
 - 普通引用优先读取工程资源；只有工程中不存在的 Default/... 路径才回退到内置库。来源保持区分；只有内容和导入设置完全相同时才会复用已有资源。
-- 转换前扫描默认资源依赖，按需复制到输出的 resources/studio-default/Default；不会把整个默认库放进目标工程。0.4.2 起，普通默认图片直接在此文件上生成纹理和 SpriteFrame 元数据，不再额外复制到 frames/default/images/Default。
+- 转换前扫描默认资源依赖，按需复制到输出的 default/；不会把整个默认库放进目标工程。0.4.2 起，普通默认图片直接在此文件上生成纹理和 SpriteFrame 元数据，不再额外复制到 frames/default/images/Default。
 - 自动包含 FNT 图片页、plist 纹理、TMX/TSX 图片及 ExportJson 声明的图集/图片依赖；带嵌入纹理的粒子 plist 不要求额外纹理文件。
 - 默认图片进入正常 Sprite / Button / Toggle 转换，TTF/OTF 可用于 Label。不存在的默认引用会报告 CSD 来源并停止转换。
 - 报告 defaultResources 字段列出复制的默认资源，images.origin 标识 default / project / generated。
@@ -81,7 +81,7 @@ CSD 名称可连续指定多个；省略则处理 CCS 登记的全部 CSD。嵌�
 
 0.4.0 起可指定目标目录并复用已有资源，规则见下节；发生复用时，保留已有文件的路径和 UUID。
 
-普通图片保留源文件名与相对目录。例如 gImage3/global_panel5_panelbg.png 输出到 images/gImage3/global_panel5_panelbg.png。普通默认图片统一放在 resources/studio-default/Default，纯色背景图片放在 generated/white.png；其 SpriteFrame 由同一图片的 .meta 提供。图集裁切帧仍输出到 frames/来源/atlases 下。
+普通图片保留源文件名与相对目录。例如 gImage3/global_panel5_panelbg.png 输出到 images/gImage3/global_panel5_panelbg.png。普通默认图片统一放在 default/，纯色背景图片放在 generated/white.png；其 SpriteFrame 由同一图片的 .meta 提供。图集裁切帧仍输出到 frames/来源/atlases 下。
 
 相同图片、相同帧和相同九宫格参数复用同一文件。首次出现的参数组合使用原名；后续不同参数组合使用「原名__8位标识.png」，例如 button__a1b2c3d4.png。遇到已有同名文件会继续区分，不覆盖。首次参数组合由所选界面的遍历顺序决定。
 
@@ -90,6 +90,8 @@ CSD 名称可连续指定多个；省略则处理 CCS 登记的全部 CSD。嵌�
 普通工程图片直接放在导入目录的 images/ 下，保留源相对目录；不再生成 frames/project/images/。旧目录中的相同资源仍可复用，导入器不会自动移动已有文件。整理旧目录时须连同 .meta 一起移动，保留 UUID。报告 images 记录源图片、输出路径和 UUID 的对应关系。
 
 0.4.2 消除普通默认图片的原始副本与帧副本重复。不同裁切、九宫格参数仍需要独立变体，不保证所有同字节图片都合并。升级不会自动删除旧版已生成的副本或改变旧 Prefab 的引用；在新目录重新导入可得到精简后的结构。
+
+工程 TTF/OTF 字体输出到 `fonts/<源相对路径>`；默认库字体与其他默认资源一起输出到 `default/`，移除来源路径开头的 `Default/`。原文件及 `.meta` 移动后可继续复用原 UUID。旧目录中仍存在的相同资源也会复用，不自动移动或删除；已整理的工程不会重新生成旧目录。
 
 ## 指定目录与资源复用（0.4.0）
 
@@ -142,7 +144,7 @@ npm test
 node cli.js package
 ```
 
-若 Node 24 在受限环境无法创建测试子进程，可运行 node --test --test-isolation=none test/direct.test.js test/updater.test.js test/reuse.test.js。
+若 Node 24 在受限环境无法创建测试子进程，可运行 node --test --test-isolation=none test/direct.test.js test/updater.test.js test/reuse.test.js test/resource-layout.test.js。
 
 官方规范参考：[扩展包定义](https://docs.cocos.com/creator/3.8/manual/zh/editor/extension/define.html)、[面板系统](https://docs.cocos.com/creator/3.8/manual/zh/editor/extension/panel.html)、[消息定义](https://docs.cocos.com/creator/3.8/manual/zh/editor/extension/contributions-messages.html)、[安装与分享](https://docs.cocos.com/creator/3.8/manual/zh/editor/extension/install.html)。
 
