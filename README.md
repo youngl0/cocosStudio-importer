@@ -81,13 +81,13 @@ CSD 名称可连续指定多个；省略则处理 CCS 登记的全部 CSD。嵌�
 
 0.4.0 起可指定目标目录并复用已有资源，规则见下节；发生复用时，保留已有文件的路径和 UUID。
 
-普通图片保留源文件名与相对目录。例如 gImage3/global_panel5_panelbg.png 输出到 frames/project/images/gImage3/global_panel5_panelbg.png。普通默认图片统一放在 resources/studio-default/Default，纯色背景图片放在 generated/white.png；其 SpriteFrame 由同一图片的 .meta 提供。图集裁切帧仍输出到 frames/来源/atlases 下。
+普通图片保留源文件名与相对目录。例如 gImage3/global_panel5_panelbg.png 输出到 images/gImage3/global_panel5_panelbg.png。普通默认图片统一放在 resources/studio-default/Default，纯色背景图片放在 generated/white.png；其 SpriteFrame 由同一图片的 .meta 提供。图集裁切帧仍输出到 frames/来源/atlases 下。
 
 相同图片、相同帧和相同九宫格参数复用同一文件。首次出现的参数组合使用原名；后续不同参数组合使用「原名__8位标识.png」，例如 button__a1b2c3d4.png。遇到已有同名文件会继续区分，不覆盖。首次参数组合由所选界面的遍历顺序决定。
 
 图集图片以帧名命名，放在 frames/来源/atlases/图集相对路径/帧名 下；实际文件仍是图集纹理副本，由 .meta 指定裁切区域。扩展名与实际纹理格式一致。不适合 Windows 文件名的图集帧字符会替换并写入报告。
 
-新版命名仅对重新导入生效，原导入目录不改名；报告 images 记录源图片、输出路径和 UUID 的对应关系。
+普通工程图片直接放在导入目录的 images/ 下，保留源相对目录；不再生成 frames/project/images/。旧目录中的相同资源仍可复用，导入器不会自动移动已有文件。整理旧目录时须连同 .meta 一起移动，保留 UUID。报告 images 记录源图片、输出路径和 UUID 的对应关系。
 
 0.4.2 消除普通默认图片的原始副本与帧副本重复。不同裁切、九宫格参数仍需要独立变体，不保证所有同字节图片都合并。升级不会自动删除旧版已生成的副本或改变旧 Prefab 的引用；在新目录重新导入可得到精简后的结构。
 

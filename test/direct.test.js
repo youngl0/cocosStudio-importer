@@ -98,8 +98,8 @@ test('preserves image names and source directories, reuses identical frames and 
  const report={warnings:[]},a=new Assets(f.resources,f.output,'test',report),data=p=>({getAttribute:k=>k==='Path'?p:''});
  const one=a.frame(data('ui/button.png')),same=a.frame(data('ui/button.png')),sliced=a.frame(data('ui/button.png'),[1,1,1,1]),other=a.frame(data('icons/button.png'));
  assert.deepEqual(one,same);assert.notEqual(one.__uuid__,sliced.__uuid__);assert.notEqual(one.__uuid__,other.__uuid__);assert.equal(report.images.length,3);
- assert.equal(path.relative(f.output,report.images[0].file).replace(/\\/g,'/'),'frames/project/images/ui/button.png');
- assert.equal(path.relative(f.output,report.images[2].file).replace(/\\/g,'/'),'frames/project/images/icons/button.png');
+ assert.equal(path.relative(f.output,report.images[0].file).replace(/\\/g,'/'),'images/ui/button.png');
+ assert.equal(path.relative(f.output,report.images[2].file).replace(/\\/g,'/'),'images/icons/button.png');
  assert.match(path.basename(report.images[1].file),/^button__[a-f0-9]{8}\.png$/);
  for(const item of report.images)assert.deepEqual(fs.readFileSync(item.file),fs.readFileSync(path.join(f.resources,item.source)));
 });

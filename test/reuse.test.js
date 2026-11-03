@@ -34,7 +34,7 @@ test('changed prefab content preserves the original and reuses the changed varia
  const f=fixture(t,'<GameFile><ObjectData ctype="TextObjectData" LabelText="first"/></GameFile>'),first=f.run(),before=snapshot(f.output);f.write('A.csd','<GameFile><ObjectData ctype="TextObjectData" LabelText="second"/></GameFile>');const second=f.run();assert.notEqual(first.prefabs[0].uuid,second.prefabs[0].uuid);unchanged(f.output,before);assert.equal(f.run().prefabs[0].uuid,second.prefabs[0].uuid);
 });
 test('existing files without compatible metadata are never adopted or overwritten as images',t=>{
- const f=fixture(t),file=path.join(f.output,'frames/project/images/image.png');fs.mkdirSync(path.dirname(file),{recursive:true});fs.copyFileSync(path.join(defaultRoot,'Sprite.png'),file);const before=snapshot(f.output),r=f.run();assert.notEqual(r.images[0].file,file);assert.equal(fs.existsSync(file+'.meta'),false);unchanged(f.output,before);
+ const f=fixture(t),file=path.join(f.output,'images/image.png');fs.mkdirSync(path.dirname(file),{recursive:true});fs.copyFileSync(path.join(defaultRoot,'Sprite.png'),file);const before=snapshot(f.output),r=f.run();assert.notEqual(r.images[0].file,file);assert.equal(fs.existsSync(file+'.meta'),false);unchanged(f.output,before);
 });
 test('ambiguous duplicate UUIDs are not reused',t=>{
  const f=fixture(t),first=f.run(),image=first.images[0].file,duplicate=path.join(f.output,'duplicate.png');fs.copyFileSync(image,duplicate);fs.copyFileSync(image+'.meta',duplicate+'.meta');const before=snapshot(f.output),second=f.run();assert.notEqual(first.images[0].spriteFrameUuid,second.images[0].spriteFrameUuid);unchanged(f.output,before);
@@ -67,4 +67,20 @@ test('a conflicting default font filename does not create separate raw and font 
 
 test('generated solid backgrounds attach frame metadata to their single white image',t=>{
  const f=fixture(t,'<GameFile><ObjectData ctype="PanelObjectData" ComboBoxIndex="1"><Size X="100" Y="80"/><SingleColor R="20" G="30" B="40"/></ObjectData></GameFile>'),r=f.run();assert.equal(r.images.length,1);assert.equal(r.images[0].file,path.join(f.output,'generated/white.png'));assert.equal(Object.keys(snapshot(f.output)).filter(p=>/\.png$/.test(p)).length,1);assert.equal(f.run().createdResources,0);
+});
+
+
+test('legacy ordinary images and a metadata-preserving move keep image and prefab UUIDs on reimport',t=>{
+ const f=fixture(t),first=f.run(),image=first.images[0].file;
+ assert.equal(image,path.join(f.output,'images/image.png'));
+ const legacy=path.join(f.output,'frames/project/images/image.png');
+ fs.mkdirSync(path.dirname(legacy),{recursive:true});fs.renameSync(image,legacy);fs.renameSync(image+'.meta',legacy+'.meta');
+ const oldSnapshot=snapshot(f.output),second=f.run();
+ assert.equal(second.images[0].file,legacy);assert.equal(second.createdResources,0);unchanged(f.output,oldSnapshot);
+ fs.renameSync(legacy,image);fs.renameSync(legacy+'.meta',image+'.meta');
+ const movedSnapshot=snapshot(f.output),third=f.run();assert.equal(third.images[0].file,image);assert.equal(third.createdResources,0);
+ assert.equal(third.images[0].spriteFrameUuid,first.images[0].spriteFrameUuid);
+ assert.equal(third.prefabs[0].uuid,first.prefabs[0].uuid);assert.equal(third.prefabs[0].file,first.prefabs[0].file);
+ assert.deepEqual(fs.readFileSync(image+'.meta'),oldSnapshot[path.relative(f.output,legacy+'.meta')].data);
+ unchanged(f.output,movedSnapshot);
 });
