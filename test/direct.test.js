@@ -49,7 +49,7 @@ test('ScrollView receives a separate content node and EditBox label references',
  const r=f.run(),a=JSON.parse(fs.readFileSync(r.prefabs[0].file)),s=a.find(x=>x.__type__==='cc.ScrollView'),e=a.find(x=>x.__type__==='cc.EditBox');assert.equal(a[s._content.__id__]._name,'Content');assert.equal(a[e._textLabel.__id__]._string,'abc');assert.equal(a[e._placeholderLabel.__id__]._string,'输入');
 });
 test('nested CSD cycles fail with an actionable report instead of infinite recursion',t=>{
- const f=fixture(t,'<GameFile><ObjectData ctype="ProjectNodeObjectData"><FileData Path="A.csd"/></ObjectData></GameFile>');assert.throws(f.run,/循环/);const r=JSON.parse(fs.readFileSync(path.join(f.output,'studio-import-report.json')));assert.equal(r.phase,'failed');
+ const f=fixture(t,'<GameFile><ObjectData ctype="ProjectNodeObjectData"><FileData Path="A.csd"/></ObjectData></GameFile>');assert.throws(f.run,/循环/);const {reportDirectory}=require('../lib/import-reports');const r=JSON.parse(fs.readFileSync(path.join(reportDirectory(f.output,true),'studio-import-report.json')));assert.equal(r.phase,'failed');
 });
 test('atlas frames use the atlas texture and preserve rotated rect and per-use slicing',t=>{
  const f=fixture(t);const image=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(image);image.writeUInt32BE(64,16);image.writeUInt32BE(64,20);f.write('sheet.png',image);

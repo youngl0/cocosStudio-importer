@@ -50,7 +50,7 @@ node cli.js assets "D:\StudioProject\demo.ccs" "F:\MyCreatorProject\assets\studi
 
 `scan/plan` 的 stdout 是一个 JSON 对象；`convert/assets` 先逐行输出进度 JSON，再输出多行结果摘要，所以不能把整个 stdout 直接当成单个 JSON 解析。转换摘要包含 `reportPath`；需要稳定结构时，读取报告或使用下面的 Node API。
 
-首次报告位于 `<output>/studio-import-report.json`；重复导入会生成带唯一后缀的新报告，不覆盖已有报告。请始终读取返回的 reportPath。核心字段：
+报告保存在游戏资源目录外：目标为 `<工程>/assets/<导入目录>` 时，写入 `<工程>/import-logs/cocos-studio/<导入目录>/`；`convert` 写入 `<新工程>/import-logs/cocos-studio/studio/`。任意非工程资源目录使用同级 `<输出目录>.import-logs/`。首次文件名为 `studio-import-report.json`，重复导入和失败重试生成带唯一后缀的新报告，不覆盖历史文件，不生成 `.meta`。成功摘要的 `reportPath`、失败时 stderr 中的报告路径均指向外部日志。核心字段：
 
 | 字段 | 含义 |
 | --- | --- |
@@ -60,6 +60,7 @@ node cli.js assets "D:\StudioProject\demo.ccs" "F:\MyCreatorProject\assets\studi
 | `warnings` | 控件、布局或资源限制；不是所有未支持属性的完整清单 |
 | `prefabs` | `{ source, file, uuid, nodes, reused }` |
 | `resources` | 每个资源的输出 file、类型、UUID 及 reused 标记 |
+| `assetRoot` | 本次 Prefab 及资源的根目录；日志父目录不再是资源目录 |
 | `createdResources/reusedResources` | 本次新增/复用的不同资源文件数，不含报告与 .meta 文件计数 |
 | `images` | 源路径、origin、输出图片、SpriteFrame UUID、裁切与边距；没有图片时可能不出现 |
 | `defaultResources` | 按需复制的默认文件；0.4.2 起普通默认图片与 images 对应项共用同一个文件，由 .meta 提供 SpriteFrame |

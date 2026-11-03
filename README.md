@@ -101,7 +101,7 @@ CSD 名称可连续指定多个；省略则处理 CCS 登记的全部 CSD。嵌�
 - 字体核对文件与字体导入设置。Prefab 比较完整序列化内容和资源引用；完全一致时保留原 Prefab UUID。
 - 名称不同但内容和设置相同，也可以复用。复用时保留已有资源的名字与位置，不再生成副本。
 - 同名但内容不同、缺少有效 .meta 或设置不兼容时，加后缀另存；保留已有文件、修改内容及 .meta，不覆盖。
-- 每次生成独立的 `studio-import-report*.json`，包含 `createdResources`、`reusedResources` 和逐项 `resources`，旧报告保留。
+- 每次在工程根的 `import-logs/cocos-studio/<导入目录>/` 生成独立的 `studio-import-report*.json`，包含 `assetRoot`、`createdResources`、`reusedResources` 和逐项 `resources`。日志不进入游戏 assets，不生成 `.meta`，旧日志不覆盖。任意非工程资源目录使用同级 `<输出目录>.import-logs/`；新建工程使用 `<新工程>/import-logs/cocos-studio/studio/`。
 
 Creator 自动生成的 imported、缓存文件列表、图片顶点等派生信息不作为差异；手工修改的纹理或九宫格设置会作为差异保留。复用依赖目标文件及其 .meta，不能只凭同名判断。CLI 的 `assets` 命令使用同一套规则；`convert` 创建新工程时仍要求输出目录不存在。
 
@@ -144,7 +144,7 @@ npm test
 node cli.js package
 ```
 
-若 Node 24 在受限环境无法创建测试子进程，可运行 node --test --test-isolation=none test/direct.test.js test/updater.test.js test/reuse.test.js test/resource-layout.test.js。
+若 Node 24 在受限环境无法创建测试子进程，可运行 node --test --test-isolation=none test/direct.test.js test/updater.test.js test/reuse.test.js test/resource-layout.test.js test/import-reports.test.js。
 
 官方规范参考：[扩展包定义](https://docs.cocos.com/creator/3.8/manual/zh/editor/extension/define.html)、[面板系统](https://docs.cocos.com/creator/3.8/manual/zh/editor/extension/panel.html)、[消息定义](https://docs.cocos.com/creator/3.8/manual/zh/editor/extension/contributions-messages.html)、[安装与分享](https://docs.cocos.com/creator/3.8/manual/zh/editor/extension/install.html)。
 

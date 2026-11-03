@@ -20,5 +20,5 @@ function main(args){
  const output=args.shift();const report=convert({ccs,output,selection:args,project:command==='convert'},p=>console.log(JSON.stringify(p)));
  console.log(JSON.stringify({phase:report.phase,prefabs:report.prefabs.length,warnings:report.warnings.length,reportPath:report.reportPath},null,2));
 }
-if(require.main===module){try{main(process.argv.slice(2));}catch(e){console.error(e.message);if(e.report)console.error(JSON.stringify(e.report,null,2));process.exitCode=1;}}
+if(require.main===module){try{main(process.argv.slice(2));}catch(e){console.error(e.message);if(e.reportPath)console.error('报告：'+e.reportPath);if(e.report)console.error(JSON.stringify(e.report,null,2));process.exitCode=1;}}
 module.exports={main};
