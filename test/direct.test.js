@@ -48,6 +48,17 @@ test('ScrollView receives a separate content node and EditBox label references',
  const f=fixture(t,'<GameFile><ObjectData ctype="ScrollViewObjectData"><Size X="100" Y="80"/><InnerNodeSize Width="200" Height="300"/><Children><AbstractNodeData Name="edit" ctype="TextFieldObjectData" PlaceHolderText="输入" LabelText="abc"><Size X="40" Y="20"/></AbstractNodeData></Children></ObjectData></GameFile>');
  const r=f.run(),a=JSON.parse(fs.readFileSync(r.prefabs[0].file)),s=a.find(x=>x.__type__==='cc.ScrollView'),e=a.find(x=>x.__type__==='cc.EditBox');assert.equal(a[s._content.__id__]._name,'Content');assert.equal(a[e._textLabel.__id__]._string,'abc');assert.equal(a[e._placeholderLabel.__id__]._string,'输入');
 });
+test('EditBox labels stay inside the field when Creator positions them at its top-left',t=>{
+ const f=fixture(t,'<GameFile><ObjectData ctype="TextFieldObjectData" FontSize="20"><Size X="166" Y="22"/><AnchorPoint ScaleX="0.5" ScaleY="0.5"/></ObjectData></GameFile>');
+ const a=JSON.parse(fs.readFileSync(f.run().prefabs[0].file)),edit=a.find(x=>x.__type__==='cc.EditBox');
+ for(const ref of [edit._textLabel,edit._placeholderLabel]){
+  const node=a[a[ref.__id__].node.__id__],transform=node._components.map(r=>a[r.__id__]).find(x=>x.__type__==='cc.UITransform');
+  // Creator _updateLabelPosition uses (-width/2+2, height/2) with single-line labels.
+  const bottom=11-transform._anchorPoint.y*22,left=-83+2-transform._anchorPoint.x*164;
+  assert.equal(bottom,-11);assert.equal(left,-81);
+ }
+});
+
 test('nested CSD cycles fail with an actionable report instead of infinite recursion',t=>{
  const f=fixture(t,'<GameFile><ObjectData ctype="ProjectNodeObjectData"><FileData Path="A.csd"/></ObjectData></GameFile>');assert.throws(f.run,/循环/);const {reportDirectory}=require('../lib/import-reports');const r=JSON.parse(fs.readFileSync(path.join(reportDirectory(f.output,true),'studio-import-report.json')));assert.equal(r.phase,'failed');
 });
