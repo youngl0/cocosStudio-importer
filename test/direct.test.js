@@ -38,6 +38,12 @@ test('text effects remain disabled unless enabled and preserve explicit zero val
  assert.equal(labels[0]._outlineWidth,0);assert.equal(labels[0]._outlineColor.a,0);assert.equal(labels[0]._shadowColor.a,0);assert.equal(labels[0]._shadowOffset.x,0);assert.equal(labels[0]._shadowOffset.y,0);assert.equal(labels[0]._shadowBlur,0);
  assert.equal(labels[1]._outlineWidth,1);assert.equal(labels[1]._shadowOffset.x,2);assert.equal(labels[1]._shadowOffset.y,-2);
 });
+test('dynamic text grows naturally while custom text retains wrapping and clipping',t=>{
+ const f=fixture(t,'<GameFile><ObjectData ctype="TextObjectData" LabelText="第2章"><Children><AbstractNodeData ctype="TextObjectData" IsCustomSize="True" LabelText="wrapped"/></Children></ObjectData></GameFile>');
+ const labels=JSON.parse(fs.readFileSync(f.run().prefabs[0].file)).filter(x=>x.__type__==='cc.Label');
+ assert.deepEqual(labels.map(l=>[l._overflow,l._enableWrapText]),[[0,false],[1,true]]);
+});
+
 test('rejects path traversal and absolute resource references',t=>{
  const f=fixture(t);for(const p of ['../bad','..\\bad','C:/bad','/bad'])assert.throws(()=>resolveResource(f.resources,p),/路径/);
 });
