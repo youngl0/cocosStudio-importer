@@ -68,13 +68,16 @@ test('EditBox labels stay inside the field when Creator positions them at its to
 test('nested CSD cycles fail with an actionable report instead of infinite recursion',t=>{
  const f=fixture(t,'<GameFile><ObjectData ctype="ProjectNodeObjectData"><FileData Path="A.csd"/></ObjectData></GameFile>');assert.throws(f.run,/循环/);const {reportDirectory}=require('../lib/import-reports');const r=JSON.parse(fs.readFileSync(path.join(reportDirectory(f.output,true),'studio-import-report.json')));assert.equal(r.phase,'failed');
 });
-test('atlas frames use the atlas texture and preserve rotated rect and per-use slicing',t=>{
+test('atlas frames preserve rotated rect and merge nine-slice borders',t=>{
  const f=fixture(t);const image=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(image);image.writeUInt32BE(64,16);image.writeUInt32BE(64,20);f.write('sheet.png',image);
  f.write('sheet.plist','<plist><dict><key>frames</key><dict><key>part.png</key><dict><key>frame</key><string>{{8,16},{20,30}}</string><key>sourceSize</key><string>{20,30}</string><key>rotated</key><true/></dict></dict><key>metadata</key><dict><key>textureFileName</key><string>sheet.png</string></dict></dict></plist>');
  f.write('ref.xml','<FileData Path="part.png" Plist="sheet.plist"/>');fs.mkdirSync(f.output);const a=new Assets(f.resources,f.output,'test',{warnings:[]}),el=parseXml(path.join(f.resources,'ref.xml')).documentElement;
- const one=a.frame(el,[1,2,3,4]),two=a.frame(el,[5,6,7,8]);assert.notEqual(one.__uuid__,two.__uuid__);assert.deepEqual(a.frame(el,[1,2,3,4]),one);
+ const one=a.frame(el,[1,2,7,8]),two=a.frame(el,[5,6,3,4]);
+ assert.deepEqual(one,two);assert.equal(a.report.images.length,1);
+ assert.deepEqual(a.report.images[0].borders,[5,6,7,8]);
  const meta=JSON.parse(fs.readFileSync(a.report.images[0].file+'.meta'));const u=meta.subMetas.f9941.userData;assert.equal(u.rotated,true);assert.equal(u.trimX,8);assert.equal(u.trimY,16);assert.equal(u.width,20);assert.equal(u.height,30);
- assert.equal(path.basename(a.report.images[0].file),'part.png');assert.match(path.basename(a.report.images[1].file),/^part__[a-f0-9]{8}\.png$/);assert.equal(meta.subMetas.f9941.displayName,'part');
+ assert.deepEqual([u.borderLeft,u.borderRight,u.borderTop,u.borderBottom],[5,6,7,8]);
+ assert.equal(path.basename(a.report.images[0].file),'part.png');assert.equal(meta.subMetas.f9941.displayName,'part');
 });
 test('validates graph bounds and all referenced asset UUIDs',()=>{
  assert.equal(validate([{file:'x',data:[{data:{__id__:1}}]}],new Set()).length,1);assert.equal(validate([{file:'x',data:[{asset:{__uuid__:'unknown'}}]}],new Set()).length,1);
@@ -110,14 +113,14 @@ test('default resolver handles short names, missing project Default paths and tr
  assert.equal(resolveImportResource(f.resources,'Sprite.png').origin,'project');
  for(const p of ['../outside.png','Default/../outside.png','Default/../../outside.png','C:/outside.png'])assert.throws(()=>resolveImportResource(f.resources,p,'Default'),/路径/);
 });
-test('preserves image names and source directories, reuses identical frames and separates slices',t=>{
+test('preserves image names and source directories and merges slices of the same frame',t=>{
  const f=fixture(t);f.write('ui/button.png',fs.readFileSync(path.join(defaultRoot,'Sprite.png')));f.write('icons/button.png',fs.readFileSync(path.join(defaultRoot,'Button_Normal.png')));
  const report={warnings:[]},a=new Assets(f.resources,f.output,'test',report),data=p=>({getAttribute:k=>k==='Path'?p:''});
  const one=a.frame(data('ui/button.png')),same=a.frame(data('ui/button.png')),sliced=a.frame(data('ui/button.png'),[1,1,1,1]),other=a.frame(data('icons/button.png'));
- assert.deepEqual(one,same);assert.notEqual(one.__uuid__,sliced.__uuid__);assert.notEqual(one.__uuid__,other.__uuid__);assert.equal(report.images.length,3);
+ assert.deepEqual(one,same);assert.deepEqual(one,sliced);assert.notEqual(one.__uuid__,other.__uuid__);assert.equal(report.images.length,2);
  assert.equal(path.relative(f.output,report.images[0].file).replace(/\\/g,'/'),'images/ui/button.png');
- assert.equal(path.relative(f.output,report.images[2].file).replace(/\\/g,'/'),'images/icons/button.png');
- assert.match(path.basename(report.images[1].file),/^button__[a-f0-9]{8}\.png$/);
+ assert.equal(path.relative(f.output,report.images[1].file).replace(/\\/g,'/'),'images/icons/button.png');
+ assert.deepEqual(report.images[0].borders,[1,1,1,1]);
  for(const item of report.images)assert.deepEqual(fs.readFileSync(item.file),fs.readFileSync(path.join(f.resources,item.source)));
 });
 test('generated suffixes cannot overwrite an existing source-name collision',t=>{
