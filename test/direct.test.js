@@ -18,6 +18,21 @@ test('direct conversion preserves parent anchor coordinates without any editor o
  const node=data.find(n=>n._name==='child');assert.equal(node._lpos.x,-25);assert.equal(node._lpos.y,-10);assert.equal(r.mode,'direct');assert.deepEqual(r.dependencyErrors,[]);assert.deepEqual(fs.readFileSync(path.join(f.resources,'A.csd')),before);
  assert.throws(f.run,/必须不存在/);
 });
+test('Studio TouchEnable does not create input blockers on passive containers',t=>{
+ const f=fixture(t,`<GameFile><ObjectData ctype="PanelObjectData" TouchEnable="True" ClipAble="True"><Children>
+   <AbstractNodeData Name="art" ctype="ImageViewObjectData" TouchEnable="True"/>
+   <AbstractNodeData Name="enabled" ctype="ButtonObjectData" TouchEnable="True"/>
+   <AbstractNodeData Name="disabled" ctype="ButtonObjectData" TouchEnable="False"/>
+   <AbstractNodeData Name="scroll" ctype="ScrollViewObjectData" TouchEnable="True"/>
+ </Children></ObjectData></GameFile>`);
+ const data=JSON.parse(fs.readFileSync(f.run().prefabs[0].file));
+ assert.equal(data.some(node=>node.__type__==='cc.BlockInputEvents'),false);
+ assert(data.some(node=>node.__type__==='cc.Mask'));
+ assert(data.some(node=>node.__type__==='cc.ScrollView'));
+ const buttons=Object.fromEntries(data.filter(node=>node.__type__==='cc.Button')
+   .map(button=>[data[button.node.__id__]._name,button._interactable]));
+ assert.deepEqual(buttons,{enabled:true,disabled:false});
+});
 test('missing references fail before output creation',t=>{
  const f=fixture(t,'<GameFile><ObjectData ctype="ImageViewObjectData"><FileData Path="missing.png"/></ObjectData></GameFile>');assert.throws(f.run,/缺少/);assert.equal(fs.existsSync(f.output),false);
 });
