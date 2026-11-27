@@ -37,7 +37,7 @@ exports.methods={
   if(!options.selection?.length)throw new Error('请至少选择一个 CSD');
   const {folder,output}=importTarget(Editor.Project.path,options.folder);
   running=true;current={phase:'planning',message:'直接转换 Cocos Studio 资源…',output};
-  const canonicalLayoutMeta=path.join(Editor.Project.path,'assets/adapter/ui/StudioLayout.ts.meta');
+  const canonicalLayoutMeta=path.join(Editor.Project.path,'assets/script/base/cocostudio/StudioLayout.ts.meta');
   const runtimeMeta=require('fs').existsSync(canonicalLayoutMeta)?canonicalLayoutMeta:path.join(Editor.Project.path,'assets/adapter/StudioLayout.ts.meta');
   const layoutScriptType=require('fs').existsSync(runtimeMeta)?Editor.Utils.UUID.compressUUID(JSON.parse(require('fs').readFileSync(runtimeMeta,'utf8')).uuid):undefined;
   const fontMeta=path.join(Editor.Project.path,'assets/cocosStudio/fonts/common.ttf.meta');
